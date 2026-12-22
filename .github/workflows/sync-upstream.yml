@@ -15,15 +15,15 @@ jobs:
       - name: Checkout Fork with Full History
         uses: actions/checkout@v4
         with:
+          ref: master
           fetch-depth: 0
           token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Merge LibreELEC/LibreELEC.tv into fork
+      - name: Rebase fork commits onto LibreELEC upstream
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git remote remove upstream 2>/dev/null || true
           git remote add upstream https://github.com/LibreELEC/LibreELEC.tv.git
-          git fetch upstream master
-          git merge --no-edit -X ours upstream/master
-          git push origin HEAD:master
+          git fetch --prune upstream master
+          git rebase upstream/master
+          git push --force-with-lease origin HEAD:refs/heads/master
