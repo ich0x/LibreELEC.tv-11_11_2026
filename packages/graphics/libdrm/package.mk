@@ -4,7 +4,7 @@
 
 PKG_NAME="libdrm"
 PKG_VERSION="2.4.134"
-PKG_SHA256="6b18e4834b0c061232cb5c11e98a6ecdc72ebc6bc282d124406b7a9d4e089ce2"
+PKG_SHA256="28af861f62e7a2c3a48c5ff2ad4d01cf440a419f7f877de5caa7f73d3afa5367"
 PKG_LICENSE="MIT"
 PKG_SITE="https://dri.freedesktop.org"
 PKG_URL="https://gitlab.freedesktop.org/mesa/drm/-/archive/libdrm-${PKG_VERSION}/drm-libdrm-${PKG_VERSION}.tar.gz"
