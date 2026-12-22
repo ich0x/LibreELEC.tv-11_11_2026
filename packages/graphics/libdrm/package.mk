@@ -4,10 +4,10 @@
 
 PKG_NAME="libdrm"
 PKG_VERSION="2.4.134"
-PKG_SHA256="ac5e74d157830eb8bee44c6a6bf3ad49774ef0dd2a72bdad74a8f20308b52a95"
+PKG_SHA256="28af861f62e7a2c3a48c5ff2ad4d01cf440a419f7f877de5caa7f73d3afa5367"
 PKG_LICENSE="MIT"
 PKG_SITE="https://dri.freedesktop.org"
-PKG_URL="https://dri.freedesktop.org/libdrm/libdrm-${PKG_VERSION}.tar.xz"
+PKG_URL="https://gitlab.freedesktop.org/mesa/drm/-/archive/libdrm-${PKG_VERSION}/drm-libdrm-${PKG_VERSION}.tar.gz"
 PKG_DEPENDS_HOST="toolchain:host"
 PKG_DEPENDS_TARGET="toolchain libpciaccess"
 PKG_LONGDESC="The userspace interface library to kernel DRM services."

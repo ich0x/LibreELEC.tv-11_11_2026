@@ -1,9 +1,10 @@
 PKG_NAME="xlibre-video-amdgpu"
-PKG_VERSION="25.0.0"
+# xlibre-xf86-video-amdgpu-25.0.0
+PKG_VERSION="384ca9d536ed198d847c54b41807e34b7d3cf875"
 PKG_SHA256="SKIP"
 PKG_LICENSE="MIT"
 PKG_SITE="https://github.com/X11Libre/xf86-video-amdgpu"
-PKG_URL="https://github.com"
+PKG_URL="https://github.com/X11Libre/xf86-video-amdgpu.git"
 PKG_DEPENDS_TARGET="toolchain libdrm mesa xlibre-server"
 PKG_LONGDESC="XLibre AMDGPU X11 video driver"
 
