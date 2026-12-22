@@ -1,10 +1,18 @@
+From 6fed82ddb20eb562f1c19aa3e795f98febfcbc54 Mon Sep 17 00:00:00 2001
+From: ich0x <25590184+ich0x@users.noreply.github.com>
+Date: Tue, 22 Dec 2026 11:35:33 +0000
+Subject: [PATCH] support XORG_SERVER override
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+---
+ src/main.c | 14 +++++++++++++-
+ 1 file changed, 13 insertions(+), 1 deletion(-)
+
+diff --git a/src/main.c b/src/main.c
+index 49e2d43..a6a7425 100644
 --- a/src/main.c
 +++ b/src/main.c
-@@ -132,12 +132,25 @@ int main(int argc, char **argv)
- 	signal(SIGUSR1, SIG_IGN);
- 
- 	/* Step 3: find the X server */
- 	if (!xserver) {
+@@ -122 +122,13 @@ int main(int argc, char **argv)
 -		if (!access("/usr/bin/Xorg", X_OK))
 +		const char *configured_server = getenv("XORG_SERVER");
 +
@@ -19,11 +27,3 @@
 +				exit(EXIT_FAILURE);
 +			}
 +		} else if (!access("/usr/bin/Xorg", X_OK))
- 			xserver = "/usr/bin/Xorg";
- 		else if (!access("/usr/bin/X", X_OK))
- 			xserver = "/usr/bin/X";
- 		else {
- 			fprintf(stderr, "No X server found!");
-+			exit(EXIT_FAILURE);
- 		}
- 	}
