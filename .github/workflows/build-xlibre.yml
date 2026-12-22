@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout XLibre fork
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: ich0x/x11libre-xserver-11_11_26
           ref: ${{ inputs.xlibre_ref }}
@@ -80,7 +80,7 @@ jobs:
           find build/_install/usr/xlibre -type f | sort
 
       - name: Upload artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: xlibre-server-${{ inputs.xlibre_ref }}-rootfs
           path: xlibre-server_${{ inputs.xlibre_ref }}.tar.gz

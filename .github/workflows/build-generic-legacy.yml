@@ -44,7 +44,7 @@ jobs:
 
     steps:
       - name: Checkout LibreELEC
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: master
           fetch-depth: 1
@@ -107,7 +107,7 @@ jobs:
           bash .github/scripts/create-liveusb-iso.sh "${archives[0]}"
 
       - name: Upload disk image and release archive
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: LibreELEC-${{ matrix.profile.name }}-${{ matrix.xlibre.tag }}-disk
           path: |
@@ -119,7 +119,7 @@ jobs:
           retention-days: 30
 
       - name: Upload LiveUSB ISO
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: LibreELEC-${{ matrix.profile.name }}-${{ matrix.xlibre.tag }}-liveusb-iso
           path: |
