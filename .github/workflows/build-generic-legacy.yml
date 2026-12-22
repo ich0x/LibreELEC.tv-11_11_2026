@@ -4,7 +4,7 @@ on:
   # No schedule — the Sync Upstream workflow triggers this via workflow_run.
   # Manual dispatch is still available.
   workflow_run:
-    workflows: [Sync Upstream]
+    workflows: [Sync Upstream LibreELEC]
     types: [completed]
     branches: [master]
   workflow_dispatch:
