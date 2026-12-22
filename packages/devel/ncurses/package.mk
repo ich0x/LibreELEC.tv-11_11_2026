@@ -4,10 +4,11 @@
 
 PKG_NAME="ncurses"
 PKG_VERSION="6.6"
-PKG_SHA256="355b4cbbed880b0381a04c46617b7656e362585d52e9cf84a67e2009b749ff11"
+PKG_SHA256="240043d535ee51dfc73f4b3df7063f35174497345f857eefec2df4a22f460d42"
 PKG_LICENSE="MIT"
 PKG_SITE="http://www.gnu.org/software/ncurses/"
-PKG_URL="http://invisible-mirror.net/archives/ncurses/ncurses-${PKG_VERSION}.tar.gz"
+# Use the upstream 6.6 snapshot v6_6_20251231; both release mirrors return 404.
+PKG_URL="https://github.com/ThomasDickey/ncurses-snapshots/archive/da68e517609ee634f25f8be6fd1d8a1fab428bb3.tar.gz"
 PKG_DEPENDS_HOST="ccache:host"
 PKG_DEPENDS_TARGET="autotools:host gcc:host zlib ncurses:host"
 PKG_LONGDESC="A library is a free software emulation of curses in System V Release 4.0, and more."
