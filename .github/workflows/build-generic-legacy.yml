@@ -1,93 +1,121 @@
-name: Build Legacy ISO
+name: Build Generic releases
 
 on:
-  # No schedule — the Sync Upstream workflow triggers this via workflow_run.
-  # Manual dispatch is still available.
+  # Build only after a successful rebase of the personal master branch.
   workflow_run:
     workflows: [Sync Upstream LibreELEC]
     types: [completed]
     branches: [master]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: generic-releases-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build:
-    name: Build LibreELEC with xlibre + legacy NVIDIA
-    runs-on: ubuntu-24.04
+    name: ${{ matrix.profile.name }} / XLibre ${{ matrix.xlibre.tag }}
     if: >-
       github.event_name == 'workflow_dispatch' ||
       (github.event_name == 'workflow_run' &&
        github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        xlibre:
+          - tag: xlibre-xserver-25.2.4
+            commit: 2c8d442e113324e03f849ed8bc466157fe70aac2
+          - tag: xlibre-xserver-25.0.0.27
+            commit: 6ddc00f4a585f51f4286c74e95c30c7ddd60b8fc
+        profile:
+          - name: Normal
+            device: Generic
+          - name: Legacy
+            device: x11
+
+    env:
+      XLIBRE_SERVER_COMMIT: ${{ matrix.xlibre.commit }}
 
     steps:
-      - name: Checkout
+      - name: Checkout LibreELEC
         uses: actions/checkout@v4
         with:
+          ref: master
           fetch-depth: 1
           submodules: true
 
-      - name: Install build dependencies
+      - name: Free runner space for image build
+        run: |
+          sudo rm -rf /usr/local/lib/android/sdk /usr/share/dotnet /opt/ghc
+          df -h /
+
+      - name: Install host dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            gcc g++ bison flex python3 python3-pip python3-dev \
-            meson ninja-build pkg-config autoconf automake libtool \
-            xz-utils gzip bzip2 tar rsync \
-            libpixman-1-dev libdrm-dev libx11-dev libfontconfig1-dev \
-            libfreetype6-dev libxml2-dev libxkbcommon-dev libsystemd-dev \
-            libxrandr-dev libxi-dev libxcursor-dev libxinerama-dev \
-            libxext-dev libxfixes-dev libxau-dev libxcb1-dev \
-            libxshmfence-dev libv4l-dev libva-dev libpulse-dev \
-            libasound2-dev libgstreamer1.0-dev \
-            libgstreamer-plugins-base1.0-dev \
-            libvdpau-dev libxv-dev \
-            libgl1-mesa-dev libglu1-mesa-dev \
-            libvulkan-dev libwayland-dev libxkbcommon-dev
+            bc bison build-essential bzip2 curl diffutils file flex \
+            gawk gcc g++ gperf git gzip lzop make patch patchutils \
+            perl rdfind rsync sed tar unzip xz-utils zip zstd \
+            python3 python3-dev python3-pip \
+            autoconf automake libtool meson ninja-build pkg-config \
+            libncurses-dev libc6-dev libjson-perl libparse-yapp-perl \
+            libxml-parser-perl xfonts-utils xsltproc default-jre \
+            xorriso isolinux syslinux-common \
+            grub-efi-amd64-bin dosfstools dos2unix mtools
 
-      - name: Verify NVIDIA driver manifests
+      - name: Normalize checkout line endings
+        run: git ls-files -z | xargs -0 -r dos2unix -q
+
+      - name: Verify the selected XLibre pin
+        env:
+          XLIBRE_TAG: ${{ matrix.xlibre.tag }}
         run: |
-          set -e
-          declare -A SHA
-          declare -A EXPECT
-          SHA[304]="cd774539c322fca8328d382389a40f5aaece4c4bc562fac400f45af6ba7b78b1"
-          SHA[340]="995d44fef587ff5284497a47a95d71adbee0c13020d615e940ac928f180f5b77"
-          SHA[390]="162317a49aa5a521eb888ec12119bfe5a45cec4e8653efc575a2d04fb05bf581"
-          SHA[470]="493fda53120050f85836032324409be6c6484f90a0755ae0c6a673ba7626818b"
-          EXPECT[304]=14
-          EXPECT[340]=23
-          EXPECT[390]=29
-          EXPECT[470]=34
-          for ver in 304 340 390 470; do
-            url="https://download.nvidia.com/XFree86/Linux-x86_64/${ver}/NVIDIA-Linux-x86_64-${ver}-no-compat32.run"
-            # 304.137 and 340.108 are the only versions for their series
-            case $ver in
-              304) url="https://download.nvidia.com/XFree86/Linux-x86_64/304.137/NVIDIA-Linux-x86_64-304.137-no-compat32.run" ;;
-              340) url="https://download.nvidia.com/XFree86/Linux-x86_64/340.108/NVIDIA-Linux-x86_64-340.108-no-compat32.run" ;;
-              390) url="https://download.nvidia.com/XFree86/Linux-x86_64/390.157/NVIDIA-Linux-x86_64-390.157-no-compat32.run" ;;
-              470) url="https://download.nvidia.com/XFree86/Linux-x86_64/470.239.06/NVIDIA-Linux-x86_64-470.239.06-no-compat32.run" ;;
-            esac
-            curl -sL -o "driver_${ver}.run" "$url"
-            actual=$(sha256sum "driver_${ver}.run" | awk '{print $1}')
-            if [ "$actual" != "${SHA[$ver]}" ]; then
-              echo "SHA mismatch for ${ver}: got $actual, want ${SHA[$ver]}"
-              exit 1
-            fi
-            rm -rf "extract_${ver}"
-            sh "driver_${ver}.run" --extract-only --target "extract_${ver}"
-            count=$(ls extract_${ver}/lib*.so.* extract_${ver}/*.so.* 2>/dev/null | wc -l)
-            if [ "$count" -lt "${EXPECT[$ver]}" ]; then
-              echo "Library count mismatch for ${ver}: got $count, want ${EXPECT[$ver]}"
-              exit 1
-            fi
-            echo "${ver}: OK ($count libs)"
-          done
+          set -euo pipefail
+          tag_commit=$(git ls-remote \
+            https://github.com/ich0x/x11libre-xserver-11_11_26.git \
+            "refs/tags/${XLIBRE_TAG}" | awk 'NR == 1 { print $1 }')
+          test "${tag_commit}" = "${XLIBRE_SERVER_COMMIT}"
+          printf 'Using %s at %s\n' "${XLIBRE_TAG}" "${tag_commit}"
 
-      - name: Build LibreELEC with xlibre + legacy NVIDIA
+      - name: Build LibreELEC
         run: |
-          PROJECT=Generic ARCH=x86_64 make image
+          PROJECT=Generic \
+          DEVICE="${{ matrix.profile.device }}" \
+          ARCH=x86_64 \
+          IMAGE_SUFFIX="${{ matrix.xlibre.tag }}" \
+            make image
 
-      - name: Upload ISO
+      - name: Create bootable LiveUSB ISO
+        run: |
+          shopt -s nullglob
+          archives=(target/LibreELEC-${{ matrix.profile.device }}.x86_64-*.tar)
+          test "${#archives[@]}" -eq 1
+          bash .github/scripts/create-liveusb-iso.sh "${archives[0]}"
+
+      - name: Upload disk image and release archive
         uses: actions/upload-artifact@v4
         with:
-          name: LibreELEC-x86_64-legacy
-          path: output/*.iso
+          name: LibreELEC-${{ matrix.profile.name }}-${{ matrix.xlibre.tag }}-disk
+          path: |
+            target/LibreELEC-${{ matrix.profile.device }}.x86_64-*.img.gz
+            target/LibreELEC-${{ matrix.profile.device }}.x86_64-*.img.gz.sha256
+            target/LibreELEC-${{ matrix.profile.device }}.x86_64-*.tar
+            target/LibreELEC-${{ matrix.profile.device }}.x86_64-*.tar.sha256
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload LiveUSB ISO
+        uses: actions/upload-artifact@v4
+        with:
+          name: LibreELEC-${{ matrix.profile.name }}-${{ matrix.xlibre.tag }}-liveusb-iso
+          path: |
+            target/LibreELEC-${{ matrix.profile.device }}.x86_64-*-liveusb.iso
+            target/LibreELEC-${{ matrix.profile.device }}.x86_64-*-liveusb.iso.sha256
+          if-no-files-found: error
           retention-days: 30

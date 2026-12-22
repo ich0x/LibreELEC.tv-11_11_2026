@@ -3,9 +3,12 @@ on:
   workflow_dispatch:
     inputs:
       xlibre_ref:
-        description: "XLibre git ref (branch/tag/commit)"
-        type: string
-        default: "master"
+        description: "Pinned XLibre version"
+        type: choice
+        options:
+          - xlibre-xserver-25.2.4
+          - xlibre-xserver-25.0.0.27
+        default: xlibre-xserver-25.2.4
 
 jobs:
   build-xlibre:
@@ -67,9 +70,9 @@ jobs:
 
       - name: Package as rootfs tarball
         run: |
-          mkdir -p rootfs
+          mkdir -p rootfs/usr
           cp -a build/_install/usr/xlibre rootfs/usr/xlibre
-          tar -czf xlibre-server_25.0.0.16.tar.gz -C rootfs usr/xlibre
+          tar -czf "xlibre-server_${{ inputs.xlibre_ref }}.tar.gz" -C rootfs usr/xlibre
 
       - name: List installed files
         run: |
@@ -79,5 +82,5 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: xlibre-server-rootfs
-          path: xlibre-server_25.0.0.16.tar.gz
+          name: xlibre-server-${{ inputs.xlibre_ref }}-rootfs
+          path: xlibre-server_${{ inputs.xlibre_ref }}.tar.gz

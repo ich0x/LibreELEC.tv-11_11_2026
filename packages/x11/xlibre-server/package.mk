@@ -1,9 +1,10 @@
 PKG_NAME="xlibre-server"
-PKG_VERSION="25.0.0.16"
+# Default to 25.2.4; the release workflow overrides this with a second pin.
+PKG_VERSION="${XLIBRE_SERVER_COMMIT:-2c8d442e113324e03f849ed8bc466157fe70aac2}"
 PKG_SHA256="SKIP"
 PKG_LICENSE="MIT"
-PKG_SITE="https://github.com/X11Libre/xserver"
-PKG_URL="https://github.com"
+PKG_SITE="https://github.com/ich0x/x11libre-xserver-11_11_26"
+PKG_URL="https://github.com/ich0x/x11libre-xserver-11_11_26.git"
 PKG_DEPENDS_TARGET="toolchain pixman libepoxy libxkbfile libXfont2 libpciaccess libdrm mesa xorgproto"
 PKG_LONGDESC="XLibre X11 display server installed to /usr/xlibre"
 

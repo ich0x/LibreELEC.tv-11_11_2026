@@ -1,9 +1,10 @@
 PKG_NAME="xlibre-input-libinput"
-PKG_VERSION="25.0.1"
+# xlibre-xf86-input-libinput-25.0.1
+PKG_VERSION="4eb6691efeef4969a05b1d6b77d980943fb9760e"
 PKG_SHA256="SKIP"
 PKG_LICENSE="MIT"
 PKG_SITE="https://github.com/X11Libre/xf86-input-libinput"
-PKG_URL="https://github.com"
+PKG_URL="https://github.com/X11Libre/xf86-input-libinput.git"
 PKG_DEPENDS_TARGET="toolchain libinput xlibre-server"
 PKG_LONGDESC="XLibre libinput X11 input driver"
 

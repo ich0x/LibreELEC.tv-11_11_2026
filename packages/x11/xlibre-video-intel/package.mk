@@ -1,9 +1,10 @@
 PKG_NAME="xlibre-video-intel"
-PKG_VERSION="25.0.2"
+# xlibre-xf86-video-intel-25.0.2
+PKG_VERSION="931b1d931899531c964996de83c64c529bf48a2f"
 PKG_SHA256="SKIP"
 PKG_LICENSE="MIT"
 PKG_SITE="https://github.com/X11Libre/xf86-video-intel"
-PKG_URL="https://github.com"
+PKG_URL="https://github.com/X11Libre/xf86-video-intel.git"
 PKG_DEPENDS_TARGET="toolchain libdrm mesa pixman xlibre-server"
 PKG_LONGDESC="XLibre Intel X11 video driver"
 
