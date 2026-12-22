@@ -70,7 +70,13 @@ jobs:
             grub-efi-amd64-bin dosfstools dos2unix mtools
 
       - name: Normalize checkout line endings
-        run: git ls-files -z | xargs -0 -r dos2unix -q
+        run: |
+          while IFS= read -r -d '' file; do
+            case "${file}" in
+              *.patch) continue ;;
+            esac
+            dos2unix -q "${file}"
+          done < <(git ls-files -z)
 
       - name: Verify the selected XLibre pin
         env:
