@@ -4,11 +4,10 @@
 
 PKG_NAME="libdrm"
 PKG_VERSION="2.4.134"
-PKG_SHA256="ac5e74d157830eb8bee44c6a6bf3ad49774ef0dd2a72bdad74a8f20308b52a95"
+PKG_SHA256="6b18e4834b0c061232cb5c11e98a6ecdc72ebc6bc282d124406b7a9d4e089ce2"
 PKG_LICENSE="MIT"
 PKG_SITE="https://dri.freedesktop.org"
-# Use the source mirror after dri.freedesktop.org timed out on the runner.
-PKG_URL="https://sources.buildroot.net/libdrm-${PKG_VERSION}.tar.xz"
+PKG_URL="https://gitlab.freedesktop.org/mesa/drm/-/archive/libdrm-${PKG_VERSION}/drm-libdrm-${PKG_VERSION}.tar.gz"
 PKG_DEPENDS_HOST="toolchain:host"
 PKG_DEPENDS_TARGET="toolchain libpciaccess"
 PKG_LONGDESC="The userspace interface library to kernel DRM services."
