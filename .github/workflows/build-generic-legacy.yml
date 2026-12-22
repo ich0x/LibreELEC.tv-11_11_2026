@@ -46,7 +46,7 @@ jobs:
       - name: Checkout LibreELEC
         uses: actions/checkout@v7
         with:
-          ref: master
+          ref: ${{ github.event_name == 'workflow_dispatch' && github.ref || 'master' }}
           fetch-depth: 1
           submodules: true
 
