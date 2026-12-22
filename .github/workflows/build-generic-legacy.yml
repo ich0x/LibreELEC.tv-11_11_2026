@@ -83,6 +83,14 @@ jobs:
           test "${tag_commit}" = "${XLIBRE_SERVER_COMMIT}"
           printf 'Using %s at %s\n' "${XLIBRE_TAG}" "${tag_commit}"
 
+      - name: Ensure LibreELEC builds as an unprivileged user
+        run: |
+          if [ "$(id -u)" -eq 0 ]; then
+            echo "LibreELEC builds must not run as root." >&2
+            exit 1
+          fi
+          id
+
       - name: Build LibreELEC
         run: |
           PROJECT=Generic \
